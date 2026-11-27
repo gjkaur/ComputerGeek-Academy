@@ -3,8 +3,8 @@ import { ChevronDown, ChevronRight, PanelsTopLeft } from 'lucide-react';
 import { BOOTCAMP_LAB_WEEKS } from '../../data/labExamples';
 
 /**
- * Collapsible left TOC: Week → Module → one exercise per slide.
- * Readable font sizes; click to show the full slide title / description.
+ * Collapsible left TOC: Week → Module → practical exercises.
+ * Labels use exercise names (not slide titles). Click expands description.
  */
 export default function LabModuleToc({
   examples,
@@ -89,7 +89,7 @@ export default function LabModuleToc({
       <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4">
         <div>
           <p className="text-sm font-bold uppercase tracking-wider text-brand-300">Index</p>
-          <p className="text-base font-bold">One exercise per slide</p>
+          <p className="text-base font-bold">Practical exercises</p>
         </div>
         <button
           type="button"
@@ -165,8 +165,8 @@ export default function LabModuleToc({
                           {mod.examples.map((ex) => {
                             const isActive = ex.id === activeExampleId;
                             const showDetail = isActive || detailKey === ex.id;
-                            const slideNo = ex.slide || ex.exercise;
-                            const label = ex.slideTitle || ex.title;
+                            const kindTag =
+                              ex.kind === 'lab' ? 'Lab' : ex.kind === 'capstone' ? 'Capstone' : 'Exercise';
                             return (
                               <li key={ex.id}>
                                 <button
@@ -178,22 +178,20 @@ export default function LabModuleToc({
                                       : 'text-navy-50 hover:bg-white/10'
                                   }`}
                                 >
-                                  <span className="block text-base font-bold">Slide {slideNo}</span>
-                                  {showDetail && (
-                                    <>
-                                      <span className="mt-1 block text-sm font-semibold leading-snug">
-                                        {label}
-                                      </span>
-                                      {ex.description && (
-                                        <span
-                                          className={`mt-2 block text-sm leading-relaxed ${
-                                            isActive ? 'text-brand-50' : 'text-navy-200'
-                                          }`}
-                                        >
-                                          {ex.description}
-                                        </span>
-                                      )}
-                                    </>
+                                  <span className="block text-xs font-semibold uppercase tracking-wide opacity-80">
+                                    {kindTag} {ex.exercise}
+                                  </span>
+                                  <span className="mt-0.5 block text-base font-bold leading-snug">
+                                    {ex.title}
+                                  </span>
+                                  {showDetail && ex.description && (
+                                    <span
+                                      className={`mt-2 block text-sm leading-relaxed ${
+                                        isActive ? 'text-brand-50' : 'text-navy-200'
+                                      }`}
+                                    >
+                                      {ex.description}
+                                    </span>
                                   )}
                                 </button>
                               </li>

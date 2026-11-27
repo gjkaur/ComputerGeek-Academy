@@ -1,5 +1,6 @@
 /**
- * Build Code Lab exercises from every slide title in slides_outline.md.
+ * Build Code Lab exercises from practical slides only (Exercise / Lab Tasks / Capstone Exercise).
+ * Names are short practice titles — not slide titles.
  * Run: node scripts/generate-lab-examples-from-slides.mjs
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -20,6 +21,7 @@ function parseOutline(text) {
   let module = 0;
   let moduleTitle = '';
   let slideNo = 0;
+  let labOverviewTitle = '';
 
   for (const line of text.split(/\r?\n/)) {
     const weekMatch = line.match(/^# Week (\d+)\s*[—–-]\s*(.+)$/);
@@ -28,31 +30,123 @@ function parseOutline(text) {
       weekTitle = weekMatch[2].trim();
       continue;
     }
+    if (/^# Enterprise Capstone/.test(line)) {
+      week = 8;
+      weekTitle = weekTitle || 'Production Engineering & Enterprise Architecture';
+      continue;
+    }
     const modMatch = line.match(/^## Module (\d+):\s*(.+)$/);
     if (modMatch) {
       module = Number(modMatch[1]);
       moduleTitle = modMatch[2].trim();
       slideNo = 0;
+      labOverviewTitle = '';
       continue;
     }
     const slideMatch = line.match(/^\d+\.\s+(.+)$/);
     if (slideMatch && week && module) {
       slideNo += 1;
+      const title = slideMatch[1].trim();
+      const overview = title.match(/^Lab Overview\s*[—–-]\s*(.+)$/i);
+      if (overview) labOverviewTitle = overview[1].trim();
       slides.push({
         week,
         weekTitle,
         module,
         moduleTitle,
         slide: slideNo,
-        title: slideMatch[1].trim(),
+        title,
+        labOverviewTitle,
       });
     }
   }
   return slides;
 }
 
+/** Only curriculum items that need a hands-on Code Lab drill. */
+function isPractical(slide) {
+  const t = slide.title;
+  if (/^Exercise\b/i.test(t)) return true;
+  if (/Code Review Exercise/i.test(t)) return true;
+  if (/Lab Tasks and Deliverables/i.test(t)) return true;
+  if (/^Capstone Exercise\b/i.test(t)) return true;
+  if (
+    /^(Capstone Implementation Sprint|Code Review|Security Review|Performance Review|Deployment Review|Production Incident Simulation)$/i.test(
+      t,
+    ) &&
+    slide.module >= 33
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/** Soften curriculum phrasing into a short practice title (not the raw slide line). */
+function practiceTitle(raw) {
+  let name = raw.trim();
+  // Drop only clear "make something" openers; keep Diagnose/Debug/Test/etc.
+  name = name.replace(
+    /^(Build|Create|Write|Add|Make|Choose)\s+(an?\s+|your\s+|the\s+)?/i,
+    '',
+  );
+  name = name.replace(/^Develop\s+(a\s+)?Feature\s+Using\s+/i, 'Feature with ');
+  name = name.replace(/^Replace\s+print\(\)\s+Debugging\s+with\s+/i, '');
+  name = name.replace(/\s+/g, ' ').trim();
+  return toTitleCase(name);
+}
+
+function toTitleCase(s) {
+  const small = new Set(['a', 'an', 'and', 'as', 'at', 'for', 'from', 'in', 'of', 'on', 'or', 'the', 'to', 'with']);
+  return s
+    .split(/\s+/)
+    .map((w, i) => {
+      if (/^(CLI|API|JWT|CRUD|CSV|HTTP|CI\/CD|N\+1|TDD|SQL|ORM|Dockerfile)$/i.test(w)) {
+        if (/^ci\/cd$/i.test(w)) return 'CI/CD';
+        if (/^n\+1$/i.test(w)) return 'N+1';
+        if (/^dockerfile$/i.test(w)) return 'Dockerfile';
+        return w.toUpperCase();
+      }
+      const lower = w.toLowerCase();
+      if (i > 0 && small.has(lower)) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+}
+
+function logicalName(slide) {
+  const t = slide.title;
+
+  if (/Lab Tasks and Deliverables/i.test(t)) {
+    const lab = slide.labOverviewTitle || `Module ${slide.module} lab`;
+    return practiceTitle(lab);
+  }
+
+  if (/Code Review Exercise/i.test(t)) return 'Legacy Code Review';
+
+  let m = t.match(/^Capstone Exercise\s*[—–-]\s*(.+)$/i);
+  if (m) return practiceTitle(m[1]);
+
+  m = t.match(/^Exercise\s*[—–-]\s*(.+)$/i);
+  if (m) return practiceTitle(m[1]);
+
+  const map = {
+    'Capstone Implementation Sprint': 'Implementation Sprint Checkpoint',
+    'Code Review': 'Capstone Code Review',
+    'Security Review': 'Capstone Security Review',
+    'Performance Review': 'Capstone Performance Review',
+    'Deployment Review': 'Capstone Deployment Review',
+    'Production Incident Simulation': 'Incident Simulation Drill',
+  };
+  return map[t] || toTitleCase(t);
+}
+
+function kindOf(slide) {
+  if (/Lab Tasks/i.test(slide.title)) return 'lab';
+  if (/Capstone/i.test(slide.title) || slide.module >= 33) return 'capstone';
+  return 'exercise';
+}
+
 function py(strings, ...values) {
-  // Build code with real newlines
   let out = '';
   strings.forEach((s, i) => {
     out += s;
@@ -61,95 +155,82 @@ function py(strings, ...values) {
   return out.replace(/^\n/, '');
 }
 
-function codeForSlide(slide) {
-  const t = slide.title;
-  const tl = t.toLowerCase();
+function codeForPractice(slide, name) {
+  const tl = `${slide.title} ${name}`.toLowerCase();
   const m = slide.module;
-  const topic = t.replace(/"/g, "'");
 
-  // Prefer concrete runnable drills for coding-oriented slides
-  if (/print\s*\(|input\s*\(/.test(tl) || /greeting|first python program|basic input/.test(tl)) {
+  if (/greeting|first python|interactive/.test(tl) && m <= 2) {
     return py`
 name = "ComputerGeek"
 print("Hello,", name)
-print("Slide:", "${topic}")
+print("Welcome to the Python bootcamp")
 `;
   }
-  if (/comment/.test(tl)) {
+  if (/broken|diagnose|debug type|traceback|error handling to order/.test(tl) && /fix|diagnose|debug|error/.test(tl)) {
     return py`
-# ${topic}
-# Document why the next line exists
-message = "Readable code helps teams"
-print(message)
+raw_values = ["10", "abc", "7"]
+for raw in raw_values:
+    try:
+        n = int(raw)
+        print("OK", n)
+    except ValueError:
+        print("BAD", raw)
 `;
   }
-  if (/variable|assignment|naming/.test(tl) && m <= 4) {
-    return py`
-student_name = "Alex"
-course = "Python Bootcamp"
-is_active = True
-print(student_name, course, is_active)
-`;
-  }
-  if (/type conversion|type\(\)|dynamic typing|integers|floating|boolean|strings|none\b/.test(tl)) {
-    return py`
-raw = "42"
-number = int(raw)
-flag = True
-label = "ok"
-print(type(raw).__name__, type(number).__name__, type(flag).__name__)
-print(number, label)
-`;
-  }
-  if (/operator|precedence|f-string|string format|comparison|logical/.test(tl)) {
+  if (/price|tax|payroll|calculator/.test(tl)) {
     return py`
 price = 49.99
 qty = 2
-tax = 0.13
-total = round(price * qty * (1 + tax), 2)
-print(f"Total CA\${total:.2f}")
-print(qty > 0 and total > 0)
+tax_rate = 0.13
+subtotal = price * qty
+tax = round(subtotal * tax_rate, 2)
+total = round(subtotal + tax, 2)
+print("Subtotal:", subtotal)
+print("Tax:", tax)
+print("Total:", total)
 `;
   }
-  if (/if \/|if statement|elif|else|truthy|falsy|match \/ case|conditional|decision|access decision/.test(tl)) {
+  if (/access decision|conditional|decision engine/.test(tl)) {
     return py`
-score = 78
-if score >= 90:
-    grade = "A"
-elif score >= 75:
-    grade = "B"
+role = "editor"
+if role == "admin":
+    access = "full"
+elif role == "editor":
+    access = "write"
 else:
-    grade = "C"
-print("grade:", grade)
+    access = "read"
+print(role, "->", access)
 `;
   }
-  if (/while|for loop|range\(|break|continue|pass|nested loop|iterat/.test(tl)) {
+  if (/batch of transactions|transaction validation/.test(tl)) {
     return py`
-total = 0
-for i in range(1, 5):
-    if i == 2:
-        continue
-    total += i
-    print("i", i, "total", total)
-print("done", total)
+amounts = [25, 150, -5, 80]
+for amount in amounts:
+    if amount <= 0:
+        status = "REJECT"
+    elif amount > 100:
+        status = "REVIEW"
+    else:
+        status = "APPROVE"
+    print(amount, status)
 `;
   }
-  if (/list comprehension|dict comprehension|set comprehension|comprehension/.test(tl)) {
+  if (/comprehension|transform customer|customer records/.test(tl)) {
     return py`
-nums = [1, 2, 3, 4]
-squares = [n * n for n in nums if n % 2 == 0]
-print(squares)
+prices = [10, 20, 30]
+with_tax = [round(p * 1.13, 2) for p in prices]
+print(with_tax)
 `;
   }
-  if (/list|tuple|set|dict|slicing|indexing|enumerate|zip|sorting|collection/.test(tl) && m <= 5) {
+  if (/customer order data|inventory|model customer|order data/.test(tl)) {
     return py`
-items = ["KB-01", "MS-02", "MN-03"]
-stock = {"KB-01": 12, "MS-02": 30}
-print(items[0], items[-1], items[:2])
-print(stock.get("KB-01"), len(set(items)))
+order = {"id": "ORD-1", "items": ["KB", "MS"], "total": 108.5}
+print(order["id"], len(order["items"]), order["total"])
+stock = {"KB": 12, "MS": 4}
+print("KB left:", stock.get("KB", 0))
 `;
   }
-  if (/function|parameter|argument|return|lambda|closure|args|kwargs|scope|legb|docstring|pure function|recursion/.test(tl)) {
+  if (/pricing function|reusable|procedural code into functions|business rules/.test(tl)) {
     return py`
 def line_total(price, qty=1):
     return round(price * qty, 2)
@@ -158,39 +239,57 @@ print(line_total(19.99, 3))
 print(line_total(10))
 `;
   }
-  if (/class|object-oriented|inheritance|composition|polymorphism|method|dataclass|encapsulation|solid/.test(tl)) {
+  if (/modules|package|split an application/.test(tl)) {
+    return py`
+APP_NAME = "order-service"
+VERSION = "1.0.0"
+
+def main():
+    print(f"{APP_NAME}@{VERSION}")
+    return 0
+
+if __name__ == "__main__":
+    print("exit", main())
+`;
+  }
+  if (/customer and order classes|object-oriented|composition|inheritance/.test(tl)) {
     return py`
 class Product:
     def __init__(self, sku, price):
         self.sku = sku
         self.price = price
 
-p = Product("KB-01", 79.0)
-print(p.sku, p.price)
+class Cart:
+    def __init__(self):
+        self.items = []
+    def add(self, product, qty):
+        self.items.append((product, qty))
+    def total(self):
+        return sum(p.price * q for p, q in self.items)
+
+cart = Cart()
+cart.add(Product("KB-01", 79.0), 1)
+print(cart.total())
 `;
   }
-  if (/exception|try|except|raise|traceback|error|logging|defensive|validation|assert/.test(tl)) {
+  if (/logging|print\(\) debugging/.test(tl)) {
     return py`
-class ValidationError(Exception):
-    pass
-
-def parse_qty(raw):
-    try:
-        qty = int(raw)
-    except ValueError as err:
-        raise ValidationError("qty must be an integer") from err
-    if qty <= 0:
-        raise ValidationError("qty must be positive")
-    return qty
-
-for raw in ["3", "x"]:
-    try:
-        print("OK", parse_qty(raw))
-    except ValidationError as err:
-        print("FAIL", err)
+import json
+event = {"level": "INFO", "msg": "order_created", "order_id": "ORD-9"}
+print(json.dumps(event))
 `;
   }
-  if (/generator|decorator|yield|context manager|itertools|functools|iterator/.test(tl)) {
+  if (/generator|streaming|stream a large/.test(tl)) {
+    return py`
+def chunked(items, size):
+    for i in range(0, len(items), size):
+        yield items[i:i + size]
+
+for batch in chunked(list(range(1, 8)), 3):
+    print(batch)
+`;
+  }
+  if (/decorator|timing/.test(tl)) {
     return py`
 def timed(fn):
     def wrapper(*args):
@@ -203,10 +302,9 @@ def double(n):
     return n * 2
 
 print(double(5))
-print(list(n for n in range(3)))
 `;
   }
-  if (/type hint|optional|union|typeddict|protocol|generic|mypy|type-safe|annotation/.test(tl)) {
+  if (/type an existing|type-safe|static type|type checker/.test(tl)) {
     return py`
 def find_price(catalog: dict, sku: str):
     return catalog.get(sku)
@@ -216,7 +314,7 @@ print(find_price(catalog, "KB-01"))
 print(find_price(catalog, "ZZ"))
 `;
   }
-  if (/json|csv|pathlib|file|config|env var|\.env|serializ/.test(tl)) {
+  if (/csv|file processing|configuration|externalize/.test(tl)) {
     return py`
 import json
 raw = '{"env": "dev", "max_orders": 50}'
@@ -225,7 +323,7 @@ cfg["env"] = "staging"
 print(json.dumps(cfg))
 `;
   }
-  if (/repository|service layer|dto|architecture|layered|clean code|refactor|code smell/.test(tl)) {
+  if (/code smell|monolithic|layers|legacy|refactor/.test(tl) && m >= 11) {
     return py`
 class Repo:
     def __init__(self):
@@ -245,15 +343,16 @@ class Service:
 print(Service(Repo()).place("ORD-1", 40))
 `;
   }
-  if (/sql|join|crud|transaction|index|schema|migration|orm|sqlalchemy|alembic|query/.test(tl)) {
+  if (/crud|sql|query|repository|sqlalchemy|n\+1|migration|postgresql|persistence|database/.test(tl)) {
     return py`
 customers = {1: {"name": "Asha"}, 2: {"name": "Ben"}}
 orders = [{"id": 10, "customer_id": 1, "total": 99.0}]
 for o in orders:
-    print(o["id"], customers[o["customer_id"]]["name"], o["total"])
+    cust = customers[o["customer_id"]]["name"]
+    print(o["id"], cust, o["total"])
 `;
   }
-  if (/http|rest|status|endpoint|fastapi|router|openapi|pagination|idempoten/.test(tl)) {
+  if (/http|rest|endpoint|fastapi|api contract|order api|product endpoint/.test(tl)) {
     return py`
 def handle(method, path):
     if method == "GET" and path == "/orders/1":
@@ -266,7 +365,7 @@ print(handle("GET", "/orders/1"))
 print(handle("GET", "/missing"))
 `;
   }
-  if (/auth|jwt|rbac|password|cors|oauth|security|owasp|threat/.test(tl)) {
+  if (/jwt|security|vulnerabilit|threat|owasp|secure the/.test(tl)) {
     return py`
 users = {"asha": {"role": "admin"}, "ben": {"role": "viewer"}}
 
@@ -282,7 +381,7 @@ print(authorize("asha", "delete"))
 print(authorize("ben", "delete"))
 `;
   }
-  if (/pytest|unit test|mock|fixture|tdd|coverage|assert/.test(tl)) {
+  if (/unit test|api endpoint|tdd|quality|pytest|test suite/.test(tl)) {
     return py`
 def add(a, b):
     return a + b
@@ -292,7 +391,7 @@ assert add(-1, 1) == 0
 print("tests passed")
 `;
   }
-  if (/async|asyncio|thread|concurren|gil|future|multiprocess/.test(tl)) {
+  if (/thread|async|concurren|blocking code/.test(tl)) {
     return py`
 import asyncio
 
@@ -306,18 +405,18 @@ async def main():
 asyncio.run(main())
 `;
   }
-  if (/performance|profil|cache|complexit|optim|generator/.test(tl) && m >= 24) {
+  if (/profile|optim|performance|slow/.test(tl)) {
     return py`
-def sum_gen(n):
+def sum_squares(n):
     return sum(i * i for i in range(n))
 
-print(sum_gen(1000))
+print(sum_squares(1000))
 `;
   }
-  if (/queue|celery|message|worker|retry|dlq|idempotent|event-driven|background/.test(tl)) {
+  if (/idempotent|worker|background|asynchronous order|messaging|celery/.test(tl)) {
     return py`
 from collections import deque
-q = deque([{"id": "ORD-1"}, {"id": "ORD-2"}])
+q = deque([{"id": "ORD-1"}, {"id": "ORD-2"}, {"id": "ORD-1"}])
 seen = set()
 while q:
     job = q.popleft()
@@ -328,7 +427,24 @@ while q:
     print("processed", job["id"])
 `;
   }
-  if (/docker|container|compose|dockerfile|12-factor|image/.test(tl)) {
+  if (/cach|resilien|circuit|failure handling|timeout|retry/.test(tl)) {
+    return py`
+cache = {}
+
+def get_price(sku):
+    if sku in cache:
+        print("HIT", sku)
+        return cache[sku]
+    print("MISS", sku)
+    price = 79.0
+    cache[sku] = price
+    return price
+
+print(get_price("KB-01"))
+print(get_price("KB-01"))
+`;
+  }
+  if (/docker|container|dockerfile/.test(tl)) {
     return py`
 import os
 os.environ["APP_ENV"] = "production"
@@ -336,7 +452,7 @@ os.environ["PORT"] = "8080"
 print({"env": os.environ["APP_ENV"], "port": int(os.environ["PORT"])})
 `;
   }
-  if (/ci\/cd|pipeline|github actions|quality gate|lint|deploy|rollback/.test(tl)) {
+  if (/\bci\/?cd\b|pipeline|github actions|quality gate|workflow file|failed pipeline|ci workflow/.test(tl)) {
     return py`
 gates = [("lint", True), ("tests", True), ("typecheck", True)]
 for name, ok in gates:
@@ -344,7 +460,7 @@ for name, ok in gates:
 print("green?", all(ok for _, ok in gates))
 `;
   }
-  if (/kubernetes|k8s|pod|probe|replica|rolling|configmap|helm/.test(tl)) {
+  if (/kubernetes|k8s|deployment|pod|probe/.test(tl)) {
     return py`
 app = {"alive": True, "ready": False}
 print("liveness", 200 if app["alive"] else 500)
@@ -353,76 +469,71 @@ app["ready"] = True
 print("readiness", 200 if app["ready"] else 503)
 `;
   }
-  if (/observab|metric|trace|log|slo|sli|incident|monitor|opentelemetry|prometheus/.test(tl)) {
+  if (/observab|incident|trace a request|monitor|instrument/.test(tl)) {
     return py`
 import json
-event = {"level": "INFO", "msg": "order_created", "correlation_id": "req-1", "order_id": "ORD-9"}
+event = {
+    "level": "ERROR",
+    "msg": "payment_failed",
+    "correlation_id": "req-42",
+    "order_id": "ORD-9",
+}
 print(json.dumps(event))
 `;
   }
-  if (/secret|tls|graceful|readiness review|supply chain|redact/.test(tl)) {
+  if (/architecture|capstone|implementation sprint|production readiness/.test(tl)) {
     return py`
-SECRET_KEYS = ("password", "api_key", "token")
-cfg = {"host": "api", "password": "s3cret", "port": 443}
-safe = {k: ("***" if k in SECRET_KEYS else v) for k, v in cfg.items()}
-print(safe)
-`;
-  }
-  if (/exercise —|capstone exercise|lab overview|lab tasks|lab architecture|lab review/.test(tl)) {
-    return py`
-# Hands-on slide: ${topic}
-checklist = ["read prompt", "write code", "trace memory", "verify output"]
-for i, step in enumerate(checklist, start=1):
-    print(f"{i}. {step}")
-print("Module ${m} practice ready")
-`;
-  }
-  if (/knowledge check|module summary|learning objectives|assessment|feedback|retrospective|demonstration|presentation/.test(tl)) {
-    return py`
-slide = "${topic}"
-module = ${m}
-takeaways = ["concept", "example", "practice"]
-print("Review:", slide)
-print("Module", module)
-for item in takeaways:
-    print("-", item)
+checklist = [
+    "API contract defined",
+    "DB schema reviewed",
+    "Auth rules documented",
+    "Tests planned",
+    "Deploy path clear",
+]
+for i, item in enumerate(checklist, start=1):
+    print(f"{i}. {item}")
+print("status: ready_for_build")
 `;
   }
 
-  // Default: concept drill tied to the slide title (still runnable in Pyodide)
+  // Default runnable practice skeleton (no slide title echo)
   return py`
-slide_title = "${topic}"
-week = ${slide.week}
-module = ${m}
-print("Code Lab drill for:")
-print(slide_title)
-print(f"Week {week} · Module {module}")
-notes = ["Read the slide", "Trace this program", "Say the idea in your own words"]
-for n in notes:
-    print("-", n)
+# Practice: ${name.replace(/"/g, "'")}
+steps = ["read prompt", "write solution", "trace memory", "verify output"]
+for i, step in enumerate(steps, start=1):
+    print(f"{i}. {step}")
+print("module", ${m}, "ready")
 `;
 }
 
 const slides = parseOutline(readFileSync(outlinePath, 'utf8'));
+const practical = slides.filter(isPractical);
+
 const weekTitles = new Map();
-for (const s of slides) {
+for (const s of practical) {
   if (!weekTitles.has(s.week)) weekTitles.set(s.week, s.weekTitle || `Week ${s.week}`);
 }
 
-const examples = slides.map((s) => {
-  const id = `w${s.week}-m${s.module}-s${s.slide}`;
-  const short = s.title.length > 60 ? `${s.title.slice(0, 57)}...` : s.title;
+// Number separately per kind within each module: Exercise 1..N, Lab 1, Capstone 1..N
+const kindCounters = new Map(); // `${week}-${module}-${kind}` -> n
+const examples = practical.map((s) => {
+  const name = logicalName(s);
+  const kind = kindOf(s);
+  const kindKey = `${s.week}-${s.module}-${kind}`;
+  const n = (kindCounters.get(kindKey) || 0) + 1;
+  kindCounters.set(kindKey, n);
+  const kindLabel = kind === 'lab' ? 'Module lab' : kind === 'capstone' ? 'Capstone practice' : 'Guided exercise';
+  const idPrefix = kind === 'lab' ? 'lab' : kind === 'capstone' ? 'cap' : 'ex';
   return {
-    id,
+    id: `w${s.week}-m${s.module}-${idPrefix}${n}`,
     week: s.week,
     module: s.module,
     moduleTitle: s.moduleTitle,
-    slide: s.slide,
-    exercise: s.slide,
-    title: `M${s.module} · S${s.slide} · ${short}`,
-    slideTitle: s.title,
-    description: `Week ${s.week} · Module ${s.module}: ${s.moduleTitle} — Slide: ${s.title}`,
-    code: codeForSlide(s),
+    exercise: n,
+    kind,
+    title: name,
+    description: `${kindLabel} · Week ${s.week} · Module ${s.module}`,
+    code: codeForPractice(s, name),
   };
 });
 
@@ -438,10 +549,9 @@ const body = examples
     week: ${ex.week},
     module: ${ex.module},
     moduleTitle: ${JSON.stringify(ex.moduleTitle)},
-    slide: ${ex.slide},
     exercise: ${ex.exercise},
+    kind: ${JSON.stringify(ex.kind)},
     title: ${JSON.stringify(ex.title)},
-    slideTitle: ${JSON.stringify(ex.slideTitle)},
     description: ${JSON.stringify(ex.description)},
     code: ${JSON.stringify(ex.code)},
   }`,
@@ -449,12 +559,12 @@ const body = examples
   .join(',\n');
 
 const out = `/**
- * Python Visual Code Lab — one exercise per slide in slides_outline.md
+ * Python Visual Code Lab — practical exercises only (Exercise / Lab / Capstone).
  * Generated by scripts/generate-lab-examples-from-slides.mjs
  * Source: curriculum/python-software-engineer-bootcamp/slides_outline.md
  */
 
-/** @typedef {{ id: string, week: number, module: number, moduleTitle: string, slide: number, exercise: number, title: string, slideTitle: string, description: string, code: string }} LabExample */
+/** @typedef {{ id: string, week: number, module: number, moduleTitle: string, exercise: number, kind: 'exercise'|'lab'|'capstone', title: string, description: string, code: string }} LabExample */
 
 /** @type {LabExample[]} */
 export const pythonExamples = [
@@ -483,4 +593,9 @@ System.out.println("Age: " + age);
 
 const target = join(root, 'src/data/labExamples.js');
 writeFileSync(target, out, 'utf8');
-console.log(`Wrote ${examples.length} slide exercises -> ${target}`);
+console.log(`Wrote ${examples.length} practical exercises -> ${target}`);
+const byKind = examples.reduce((acc, ex) => {
+  acc[ex.kind] = (acc[ex.kind] || 0) + 1;
+  return acc;
+}, {});
+console.log('By kind:', byKind);

@@ -33,12 +33,11 @@ test.describe('ComputerGeek Academy — Python focus smoke', () => {
     await page.goto('/labs/python');
     await expect(page.getByRole('button', { name: /Trace program/i })).toBeVisible();
     await expect(page.getByRole('navigation', { name: /lab modules/i })).toBeVisible();
-    await expect(page.getByText('One exercise per slide', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Slide 1/i }).first()).toBeVisible();
-    await expect(page.getByText(/Module 1: Python & Software Development Fundamentals/i).first()).toBeVisible();
+    await expect(page.getByText('Practical exercises', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Interactive Greeting Program/i }).first()).toBeVisible();
     await page.getByRole('button', { name: /Week 8/i }).first().click();
     await page.getByRole('button', { name: /Module 32/i }).click();
-    await expect(page.getByRole('button', { name: /Slide 1/i }).last()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Architecture for a Business Scenario|Enterprise Architecture Review/i }).first()).toBeVisible();
     await expect(page.locator('textarea')).toBeVisible();
     await expect(page.getByText(/Memory/i).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /Exit lab/i })).toBeVisible();
@@ -47,8 +46,7 @@ test.describe('ComputerGeek Academy — Python focus smoke', () => {
   test('Python Code Lab can trace a simple program', async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto('/labs/python');
-    // Slide 15 in module 1 is "Your First Python Program" — open a concrete coding drill
-    await page.getByRole('button', { name: /Slide 15/i }).first().click();
+    await page.getByRole('button', { name: /Interactive Greeting Program/i }).first().click();
     await page.getByRole('button', { name: /Trace program/i }).click();
 
     await expect(page.getByText(/Step\s+1\s*\/\s*\d+/i)).toBeVisible({ timeout: 90_000 });
