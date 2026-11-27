@@ -1,23 +1,353 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="ComputerGeek Academy — Python Software Engineer Bootcamp. Beginner to production in 8 weeks. Visual Code Lab, FastAPI capstone. Tuition CA$999."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <title>ComputerGeek Academy | Python Software Engineer Bootcamp</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Gurinderjeet Kaur | Corporate Technical Trainer: Generative AI, Agentic AI &amp; Cloud | ComputerGeek Academy</title>
+  <meta name="description" content="Live, hands-on instructor-led training for engineering teams in the US and Canada: Claude Code, Cursor and Copilot, agentic AI, RAG, MLOps on AWS, cloud, DevOps and cloud security. PhD, 11+ years, 2,000+ training hours. Eastern Time." />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="canonical" href="https://computergeekacademy.com/" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:title" content="Dr. Gurinderjeet Kaur | Corporate Technical Trainer & Generative AI Instructor" />
+  <meta property="og:description" content="Live virtual training for US & Canada teams: AI-assisted development, agentic AI, RAG, MLOps, cloud and security." />
+  <meta property="og:image" content="https://computergeekacademy.com/logo.png" />
+  <meta property="og:url" content="https://computergeekacademy.com/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Gurinderjeet Kaur",
+    "honorificPrefix": "Dr.",
+    "jobTitle": "Corporate Technical Trainer & Generative AI Instructor",
+    "url": "https://computergeekacademy.com/",
+    "sameAs": ["https://www.linkedin.com/in/gknatt/"],
+    "worksFor": { "@type": "Organization", "name": "ComputerGeek Academy Inc." },
+    "address": { "@type": "PostalAddress", "addressLocality": "Brampton", "addressRegion": "ON", "addressCountry": "CA" },
+    "alumniOf": "Thapar Institute of Engineering & Technology",
+    "knowsAbout": ["Generative AI", "Agentic AI", "Claude Code", "GitHub Copilot", "Cursor", "Retrieval-Augmented Generation", "MLOps", "AWS", "Azure", "Kubernetes", "Cloud Security", "Corporate Training"]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --navy:#001F3F; --navy2:#0A3A6B; --blue:#007BFF; --accent:#FFB020; --ink:#13233A; --muted:#5A6B82; --line:#DCE3EC; --soft:#F3F6FA; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Space Grotesk', 'Segoe UI', Arial, sans-serif; color: var(--ink); line-height: 1.55; background: #fff; }
+    a { color: var(--blue); text-decoration: none; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(0,31,63,.96); backdrop-filter: blur(6px); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; }
+    .brand img { width: 38px; height: 38px; border-radius: 8px; background: #fff; object-fit: cover; }
+    .links { display: flex; gap: 22px; align-items: center; }
+    .links a { color: #C9D6E8; font-size: 15px; }
+    .links a:hover { color: #fff; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px; }
+    .btn.primary { background: var(--accent); color: var(--navy); }
+    .btn.ghost { border: 1.5px solid rgba(255,255,255,.4); color: #fff; }
+    .links .btn.primary { color: var(--navy); padding: 8px 14px; }
+
+    header.hero { background: var(--navy); color: #fff; padding: 72px 0 64px; position: relative; }
+    header.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, var(--blue), var(--accent)); }
+    .kicker { color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
+    .hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.08; letter-spacing: -.02em; margin: 12px 0 16px; max-width: 860px; }
+    .hero .sub { font-size: 19px; color: #C9D6E8; max-width: 760px; }
+    .hero .who { margin-top: 22px; font-size: 16px; color: #fff; }
+    .hero .who span { color: #9FB2CC; }
+    .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: -34px; position: relative; z-index: 2; }
+    .stat { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 6px 24px rgba(0,31,63,.10); border-top: 4px solid var(--blue); }
+    .stat b { display: block; font-size: 28px; color: var(--navy); line-height: 1.1; }
+    .stat span { color: var(--muted); font-size: 14px; }
+
+    section { padding: 64px 0 0; }
+    h2 { font-size: clamp(24px, 3vw, 32px); color: var(--navy); letter-spacing: -.01em; }
+    .lede { color: var(--muted); margin: 8px 0 26px; max-width: 760px; font-size: 17px; }
+
+    .why { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 32px; }
+    .why div { border-left: 4px solid var(--accent); padding-left: 16px; }
+    .why b { color: var(--navy); font-size: 18px; display: block; margin-bottom: 2px; }
+    .why p { color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 12px; padding: 18px 18px 14px; background: #fff; }
+    .card.hot { border-top-color: var(--accent); }
+    .card h3 { color: var(--navy); font-size: 18px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 8px; }
+    .card h3 em { font-style: normal; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #B7791F; white-space: nowrap; }
+    .card ul { list-style: none; }
+    .card li { position: relative; padding: 3px 0 3px 15px; font-size: 15px; }
+    .card li::before { content: ""; position: absolute; left: 0; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+    .card li span { color: var(--muted); }
+
+    .spot { background: linear-gradient(120deg, #EEF5FF, #FFF8EA); border: 1px solid #CFE0FA; border-radius: 16px; padding: 28px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; }
+    .spot h2 { margin-bottom: 8px; }
+    .spot ul { list-style: none; }
+    .spot li { padding: 6px 0 6px 18px; position: relative; border-bottom: 1px dashed #D3DEEE; }
+    .spot li::before { content: ""; position: absolute; left: 0; top: 15px; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+
+    .tools p { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+    .tools b { display: inline-block; min-width: 190px; color: var(--blue); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+
+    .formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .fmt { background: var(--soft); border-radius: 12px; padding: 18px; }
+    .fmt b { color: var(--navy); font-size: 18px; display: block; }
+    .fmt i { font-style: normal; color: var(--blue); font-weight: 600; }
+    .fmt p { color: var(--muted); margin-top: 6px; }
+    .note { color: var(--muted); margin-top: 14px; }
+
+    .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; }
+    .tl { border-left: 2px solid var(--line); padding-left: 20px; }
+    .job { position: relative; margin-bottom: 16px; }
+    .job::before { content: ""; position: absolute; left: -27px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--blue); }
+    .job.now::before { background: var(--accent); border-color: var(--accent); }
+    .job b { color: var(--navy); }
+    .job small { color: var(--muted); display: block; }
+    .side h3 { color: var(--navy); margin: 0 0 8px; font-size: 18px; }
+    .side p { margin-bottom: 8px; }
+    .side .m { color: var(--muted); font-size: 14px; }
+
+    .certs { background: var(--soft); border-radius: 12px; padding: 20px 22px; }
+    .certs p { margin: 6px 0; }
+    .certs b { color: var(--blue); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; }
+
+    .contact { background: var(--navy); color: #fff; border-radius: 16px; padding: 36px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; margin-top: 64px; }
+    .contact h2 { color: #fff; }
+    .contact p { color: #C9D6E8; margin-top: 8px; }
+    .contact .list p { margin: 6px 0; color: #fff; }
+    .contact .list span { color: #9FB2CC; display: inline-block; min-width: 92px; }
+    .contact .list a { color: var(--accent); }
+
+    footer { color: var(--muted); font-size: 14px; padding: 36px 0 44px; text-align: center; }
+
+    @media (max-width: 900px) {
+      .links a:not(.btn) { display: none; }
+      .stats, .grid, .formats { grid-template-columns: 1fr 1fr; }
+      .why, .spot, .two, .contact { grid-template-columns: 1fr; }
+      .tools b { display: block; min-width: 0; }
+    }
+    @media (max-width: 560px) {
+      .stats, .grid, .formats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="/logo.png" alt="ComputerGeek Academy logo" />ComputerGeek Academy</a>
+    <div class="links">
+      <a href="#paths">Training paths</a>
+      <a href="#claude">Claude</a>
+      <a href="#tools">Tools</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+      <a class="btn primary" href="/Gurinderjeet-Kaur-Trainer-Profile.pdf" download>Trainer profile PDF</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="kicker">Live instructor-led training · US &amp; Canada · Eastern Time</div>
+    <h1>Hands-on Generative AI, Cloud &amp; Security training for engineering teams</h1>
+    <p class="sub">I train software, data and cloud teams to use AI productively and safely: Claude Code, Cursor and Copilot, agentic AI and RAG, MLOps, cloud, DevOps and cloud security. Every course is built around your stack, with live labs and capstones.</p>
+    <p class="who">Dr. Gurinderjeet Kaur, PhD (CSE) <span>· Corporate Technical Trainer &amp; Generative AI Instructor · Brampton, Ontario</span></p>
+    <div class="ctas">
+      <a class="btn primary" href="/Gurinderjeet-Kaur-Trainer-Profile.pdf" download>Download trainer profile (PDF)</a>
+      <a class="btn ghost" href="#contact">Discuss a training</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stats">
+    <div class="stat"><b>11+ years</b><span>in technical education and software development</span></div>
+    <div class="stat"><b>2,000+ hours</b><span>of instructor-led corporate and academic training</span></div>
+    <div class="stat"><b>PhD</b><span>Computer Science &amp; Engineering, Thapar Institute</span></div>
+    <div class="stat"><b>4</b><span>research publications in deep learning and machine learning</span></div>
+  </div>
+
+  <section>
+    <h2>Why teams and training partners work with me</h2>
+    <p class="lede">I'm a practitioner who teaches, and an educator who builds.</p>
+    <div class="why">
+      <div><b>A practitioner, not only a presenter</b><p>Before training full time I worked as a machine learning engineer, an ML researcher at Sony Research India and a Java developer. I teach what I have built.</p></div>
+      <div><b>Courseware built for your context</b><p>Custom syllabus, presentations, hands-on labs, assessments, case studies and capstone projects mapped to your tools.</p></div>
+      <div><b>North American hours, natively</b><p>I'm based in the Toronto area on Eastern Time. Live classes run in US and Canadian business hours.</p></div>
+      <div><b>Simple to contract</b><p>I invoice through my Canadian corporation, ComputerGeek Academy Inc. I'm available for direct engagements or white-label delivery for training partners.</p></div>
+    </div>
+  </section>
+
+  <section id="paths">
+    <h2>Training paths by job role</h2>
+    <p class="lede">Upskilling programs mapped to the roles companies are hiring for now. Each can run as a 1-day workshop or a multi-week bootcamp.</p>
+    <div class="grid">
+      <div class="card hot"><h3>AI Engineer <em>Hottest role</em></h3><ul>
+        <li>LLM APIs <span>with Claude, OpenAI GPT and Google Gemini</span></li>
+        <li>Prompt &amp; context engineering, tool calling</li>
+        <li>RAG <span>LlamaIndex, LangChain, Pinecone, Weaviate, pgvector</span></li>
+        <li>Agents <span>LangGraph, CrewAI, OpenAI Agents SDK, Claude Agent SDK, Google ADK</span></li>
+        <li>MCP servers &amp; agent-to-agent (A2A) design</li>
+        <li>Evals <span>LangSmith, Langfuse, Braintrust, Promptfoo</span></li>
+        <li>Shipping to production <span>FastAPI, Docker, serverless</span></li>
+      </ul></div>
+      <div class="card hot"><h3>Forward Deployed Engineer <em>Fast-growing</em></h3><ul>
+        <li>Production Python &amp; TypeScript for AI builds</li>
+        <li>Enterprise integration <span>REST, webhooks, SSO/OAuth, CRM and ITSM</span></li>
+        <li>Data &amp; retrieval on real customer data</li>
+        <li>Agents, evals &amp; guardrails in customer environments</li>
+        <li>Customer discovery, scoping, demos &amp; solution architecture</li>
+        <li>Rapid prototyping <span>with Claude Code, Cursor and Copilot</span></li>
+      </ul></div>
+      <div class="card hot"><h3>AI-Assisted Developer <em>Every dev team</em></h3><ul>
+        <li>Claude Code <span>subagents, skills, hooks and MCP</span></li>
+        <li>Cursor <span>agent mode, rules, large codebases</span></li>
+        <li>GitHub Copilot <span>agent mode, coding agent, code review</span></li>
+        <li>OpenAI Codex, Gemini CLI, Amazon Q Developer, Kiro, Windsurf</li>
+        <li>Spec-driven development, AI test generation, refactoring</li>
+        <li>Legacy modernisation &amp; governed AI coding</li>
+      </ul></div>
+      <div class="card"><h3>ML, MLOps &amp; LLMOps</h3><ul>
+        <li>Amazon SageMaker, Vertex AI, Azure Machine Learning</li>
+        <li>MLflow, Kubeflow &amp; ML pipelines</li>
+        <li>Fine-tuning <span>Hugging Face, LoRA/QLoRA</span></li>
+        <li>Model serving <span>vLLM, Ollama, Triton, Ray</span></li>
+        <li>Monitoring, drift detection &amp; LLM cost control</li>
+      </ul></div>
+      <div class="card"><h3>Cloud, DevOps &amp; Platform</h3><ul>
+        <li>AWS, Azure &amp; Google Cloud</li>
+        <li>Kubernetes, Docker, Helm, Terraform / OpenTofu</li>
+        <li>GitOps <span>Argo CD, Flux</span> · CI/CD <span>GitHub Actions, GitLab</span></li>
+        <li>Platform engineering <span>Backstage, golden paths</span></li>
+        <li>SRE &amp; observability <span>OpenTelemetry, Prometheus, Grafana</span></li>
+        <li>FinOps, AI infrastructure &amp; AgentOps</li>
+      </ul></div>
+      <div class="card"><h3>Cloud Security</h3><ul>
+        <li>Cloud IAM, zero trust, data protection</li>
+        <li>CSPM / CNAPP &amp; cloud threat detection</li>
+        <li>Container &amp; Kubernetes security</li>
+        <li>DevSecOps <span>SAST, DAST, SCA, SBOM, supply chain</span></li>
+        <li>AWS, Azure &amp; Google Cloud native security</li>
+      </ul></div>
+      <div class="card"><h3>Cybersecurity &amp; AI Security</h3><ul>
+        <li>AI for the SOC <span>Splunk, Microsoft Sentinel, Security Copilot</span></li>
+        <li>Threat &amp; anomaly detection with ML</li>
+        <li>OWASP Top 10 for LLMs, prompt injection, red teaming</li>
+        <li>AI governance <span>EU AI Act, NIST AI RMF, ISO/IEC 42001</span></li>
+      </ul></div>
+      <div class="card"><h3>Data &amp; AI Platforms</h3><ul>
+        <li>Snowflake <span>Snowpark, Cortex AI</span></li>
+        <li>Databricks <span>Lakehouse, Mosaic AI, Unity Catalog</span></li>
+        <li>Microsoft Fabric, BigQuery, Power BI with Copilot</li>
+        <li>dbt, Airflow, Kafka, Spark, Iceberg</li>
+      </ul></div>
+      <div class="card"><h3>AI for Business Teams</h3><ul>
+        <li>Claude, ChatGPT Enterprise &amp; Microsoft 365 Copilot</li>
+        <li>Gemini for Workspace, NotebookLM, Perplexity</li>
+        <li>No-code agents <span>Copilot Studio, n8n, Zapier</span></li>
+        <li>AI for managers <span>use cases, ROI, risk</span></li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="claude">
+    <div class="spot">
+      <div>
+        <div class="kicker" style="color:#B7791F">Enterprise demand</div>
+        <h2>Claude &amp; Anthropic training</h2>
+        <p class="lede" style="margin-bottom:0">Companies rolling out Claude need their developers and business teams productive fast and using it safely. I train both groups, with hands-on labs on your own repositories and workflows.</p>
+      </div>
+      <ul>
+        <li>Claude for teams: Projects, artifacts, research and connectors</li>
+        <li>Claude Code for engineering organisations</li>
+        <li>Claude API &amp; Claude Agent SDK: tool use, prompt caching, batch</li>
+        <li>MCP servers &amp; Agent Skills for company knowledge</li>
+        <li>Claude on Amazon Bedrock &amp; Google Vertex AI</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="tools" class="tools">
+    <h2>Tools &amp; platforms I train on</h2>
+    <p class="lede">Technology names are listed for reference only. No vendor partnership is implied.</p>
+    <p><b>Models &amp; assistants</b>Claude · ChatGPT / GPT · Gemini · Microsoft Copilot · Llama · Mistral · DeepSeek · Qwen</p>
+    <p><b>AI coding</b>Claude Code · Cursor · GitHub Copilot · OpenAI Codex · Gemini CLI · Amazon Q Developer · Kiro · Windsurf</p>
+    <p><b>Agents &amp; RAG</b>LangChain · LangGraph · LlamaIndex · CrewAI · AutoGen / Microsoft Agent Framework · OpenAI Agents SDK · Claude Agent SDK · Google ADK · MCP · A2A</p>
+    <p><b>Cloud AI</b>Amazon Bedrock · SageMaker · Azure AI Foundry · Azure OpenAI · Copilot Studio · Vertex AI</p>
+    <p><b>Vectors &amp; LLMOps</b>Pinecone · Weaviate · Chroma · pgvector · Elasticsearch · MLflow · LangSmith · Langfuse · Braintrust · Ragas · DeepEval · Hugging Face · vLLM · Ollama</p>
+    <p><b>Data</b>Snowflake · Databricks · Microsoft Fabric · BigQuery · dbt · Airflow · Kafka · Spark · Power BI · Tableau</p>
+    <p><b>DevOps &amp; security</b>Kubernetes · Docker · Terraform · Argo CD · GitHub Actions · OpenTelemetry · Prometheus · Grafana · Splunk · Microsoft Sentinel</p>
+  </section>
+
+  <section>
+    <h2>Delivery formats</h2>
+    <p class="lede">Live virtual on your platform, or onsite in the Greater Toronto Area and elsewhere on request.</p>
+    <div class="formats">
+      <div class="fmt"><b>Workshop</b><i>1–2 days</i><p>A focused, hands-on introduction for one team, such as AI-assisted development with Claude Code or Cursor.</p></div>
+      <div class="fmt"><b>Bootcamp</b><i>1–4 weeks</i><p>Deep skill-building with daily labs and a capstone on the client's own use case.</p></div>
+      <div class="fmt"><b>Enablement program</b><i>Ongoing</i><p>Recurring sessions that support a team-wide or company-wide AI rollout.</p></div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <h2>Experience &amp; education</h2>
+    <p class="lede">Corporate training, university teaching and hands-on engineering.</p>
+    <div class="two">
+      <div class="tl">
+        <div class="job now"><b>Founder &amp; Lead Corporate Technical Trainer</b><small>ComputerGeek Academy Inc. · Ontario, Canada · 2026 – present</small></div>
+        <div class="job now"><b>Corporate Trainer &amp; Courseware Developer (Contract)</b><small>Innovation in Software · enterprise clients, US · 2026 – present</small>MLOps on AWS, AI in cybersecurity, Cursor and AI-assisted development, Java full stack, data engineering, production support.</div>
+        <div class="job now"><b>Corporate Trainer (Contract)</b><small>SpringPeople · 2026 – present</small>AI-assisted software development with Cursor IDE, Copilot and ChatGPT for enterprise developers.</div>
+        <div class="job"><b>Instructor, PG Diploma in AI &amp; Machine Learning</b><small>CIMT College · Ontario · 2025 – 2026</small></div>
+        <div class="job now"><b>Instructor: Programming, Data Science &amp; AI</b><small>Wiingy · 2024 – present</small></div>
+        <div class="job"><b>Machine Learning Engineer</b><small>NSpark Software LLC · Florida, US · 2023 – 2024</small></div>
+        <div class="job"><b>Software Developer Intern &amp; ML Researcher</b><small>Sony Research India · 2023</small></div>
+        <div class="job"><b>Lecturer in Computer Science</b><small>Thapar Institute of Engineering &amp; Technology · 2019 – 2023</small>C++, data science and machine learning, for 120+ students per semester.</div>
+        <div class="job"><b>Assistant Professor &amp; Subject Coordinator</b><small>Chandigarh University · 2015 – 2019</small>C, C++, ML, RPA and DevOps. RPA workshops for industry professionals rated 4.8/5.</div>
+      </div>
+      <div class="side">
+        <h3>Education</h3>
+        <p><b>PhD, Computer Science &amp; Engineering</b><br><span class="m">Thapar Institute of Engineering &amp; Technology · 2023</span></p>
+        <p><b>M.E. (Hons), Computer Science &amp; Engineering</b><br><span class="m">Chandigarh University · 2015</span></p>
+        <p><b>B.Tech, Computer Science Engineering</b><br><span class="m">Punjab Technical University · 2013</span></p>
+        <p class="m">GATE 2013 qualified · UGC NET 2018 qualified</p>
+        <h3 style="margin-top:18px">Research</h3>
+        <p class="m">Four publications on deep learning and machine learning for survival prediction from brain MRI scans.</p>
+        <h3 style="margin-top:18px">Languages</h3>
+        <p class="m">English · Hindi · Punjabi</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Certification preparation</h2>
+    <p class="lede">Prep courses with practice labs and exam-style questions.</p>
+    <div class="certs">
+      <p><b>AI</b>Claude Certified Architect · AWS Certified AI Practitioner · AWS Machine Learning Engineer – Associate · Azure AI Fundamentals (AI-900) · Azure AI Engineer (AI-102) · Google Cloud Professional ML Engineer · Databricks Generative AI Engineer Associate</p>
+      <p><b>Cloud &amp; DevOps</b>AWS Solutions Architect · AWS DevOps Engineer · Azure Administrator (AZ-104) · Azure DevOps Engineer (AZ-400) · Google Cloud Professional Cloud Architect · CKA · CKAD · Terraform Associate</p>
+      <p><b>Security &amp; data</b>CompTIA Security+ · AWS Security Specialty · Azure Security Engineer (AZ-500) · CKS · CCSP · SnowPro Core · Databricks Data Engineer</p>
+    </div>
+  </section>
+
+  <div class="contact" id="contact">
+    <div>
+      <h2>Planning training for your team or your clients?</h2>
+      <p>Contract, freelance and full-time engagements. Rates on request. Tell me the team, the topic and your time zone, and I'll send a draft syllabus.</p>
+      <div class="ctas"><a class="btn primary" href="mailto:cu.gurinderjeet@gmail.com?subject=Training%20enquiry">Email me</a><a class="btn ghost" href="/Gurinderjeet-Kaur-Trainer-Profile.pdf" download>Download profile (PDF)</a></div>
+    </div>
+    <div class="list">
+      <p><span>Email</span><a href="mailto:cu.gurinderjeet@gmail.com">cu.gurinderjeet@gmail.com</a></p>
+      <p><span>LinkedIn</span><a href="https://www.linkedin.com/in/gknatt/" target="_blank" rel="noopener">linkedin.com/in/gknatt</a></p>
+      <p><span>Location</span>Brampton, Ontario, Canada</p>
+      <p><span>Hours</span>Eastern Time · US &amp; Canada business hours</p>
+    </div>
+  </div>
+</main>
+
+<footer>© 2026 ComputerGeek Academy Inc. · Live, instructor-led IT training</footer>
+
+</body>
 </html>
